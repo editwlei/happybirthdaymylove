@@ -1,0 +1,370 @@
+/* ================================================================
+   MEMO — style.css  |  Production Ready
+   Zero blur • Parallax-ready • Inter font • Mobile-first
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=JetBrains+Mono:wght@300;400&display=swap');
+
+/* ── Variables ───────────────────────────────────────────────── */
+:root {
+  --bg:           #080808;
+  --bg-2:         #141414;
+  --text:         #e8e8e8;
+  --muted:        #666;
+  --glass-bg:     rgba(255,255,255,0.055);
+  --glass-border: rgba(255,255,255,0.09);
+  --accent:       #fff;
+  --font-ui:      'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-mono:    'JetBrains Mono', 'Courier New', monospace;
+  --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Reset ───────────────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ── Base ────────────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Particle Canvas ─────────────────────────────────────────── */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+/* ── Hero ────────────────────────────────────────────────────── */
+.cinematic-hero {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.cinematic-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 8vw, 5.5rem);
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ── Scroll Hint ─────────────────────────────────────────────── */
+.scroll-down-hint {
+  position: absolute;
+  bottom: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.45;
+  pointer-events: none;
+  animation: pulseAlpha 3s ease-in-out infinite;
+}
+
+.scroll-down-hint span {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--muted);
+}
+
+.scroll-line {
+  width: 1px;
+  height: 52px;
+  background: var(--accent);
+  transform-origin: top;
+  animation: scrollLine 2.6s infinite cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ── Story Layout ────────────────────────────────────────────── */
+.story-container {
+  position: relative;
+  z-index: 1;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.story-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 55vh;
+  padding: 90px 0;
+  position: relative;
+  z-index: 10;
+}
+
+/* ── Highlight Box ───────────────────────────────────────────── */
+.highlight-box {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: clamp(24px, 5vw, 48px) clamp(20px, 6vw, 52px);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+
+.highlight-box:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 16px 48px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* ── Story Text ──────────────────────────────────────────────── */
+.story-text {
+  font-family: var(--font-mono);
+  font-size: clamp(0.82rem, 2vw, 1rem);
+  font-weight: 300;
+  line-height: 2.1;
+  text-align: left;
+  color: var(--text);
+  letter-spacing: 0.015em;
+}
+
+/* ================================================================
+   PHOTO SYSTEM
+   ─────────────────────────────────────────────────────────────────
+   .photo-block  → layout, opacity reveal, random offset/rotation
+   .photo-frame  → parallax translateY (set via JS custom property)
+                   NO blur at any state
+   ================================================================ */
+
+.photo-block {
+  margin: -80px 0;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;          /* non-interactive by default */
+
+  /* ── Entry state ── */
+  opacity: 0;
+  transform:
+    translateX(var(--offsetX, 0px))
+    rotate(var(--rot, 0deg))
+    scale(0.92)
+    translateY(60px);
+
+  transition:
+    opacity  1.6s var(--ease-out),
+    transform 1.6s var(--ease-out);
+  will-change: opacity, transform;
+}
+
+/* ── Revealed state ── */
+.photo-block.visible {
+  opacity: 0.72;
+  transform:
+    translateX(var(--offsetX, 0px))
+    rotate(var(--rot, 0deg))
+    scale(1)
+    translateY(0);
+}
+
+/* ── Hover: image comes forward, becomes clickable ── */
+.photo-block.visible:hover {
+  z-index: 20;
+  opacity: 1;
+  pointer-events: auto;
+  transform:
+    translateX(var(--offsetX, 0px))
+    rotate(0deg)
+    scale(1.04)
+    translateY(-8px);
+  transition:
+    opacity  0.3s ease,
+    transform 0.3s ease;
+}
+
+/* ── Frame: parallax lives here ── */
+.photo-frame {
+  width: 100%;
+  max-width: 420px;
+  padding: 7px;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  cursor: pointer;
+
+  /* Parallax is applied via JS: style.transform = translateY(Xpx) */
+  /* will-change promotes to own compositor layer for 60fps */
+  will-change: transform;
+}
+
+.photo-frame img {
+  width: 100%;
+  display: block;
+  border-radius: 10px;
+  /* Crisp — zero filter at all times */
+  image-rendering: auto;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* ── Finale ──────────────────────────────────────────────────── */
+.finale-block {
+  text-align: center;
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.finale-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 3.5rem);
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* ── Lightbox ────────────────────────────────────────────────── */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(4,4,4,0.97);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.lightbox.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-content-wrapper {
+  max-width: 92%;
+  max-height: 92vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 88vh;
+  border-radius: 4px;
+  box-shadow: 0 0 80px rgba(0,0,0,0.95);
+  display: block;
+  /* Fully sharp in lightbox */
+}
+
+.close-btn {
+  position: absolute;
+  top: 22px;
+  right: 28px;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+  z-index: 10001;
+  padding: 8px;
+}
+
+.close-btn:hover {
+  color: var(--accent);
+  transform: scale(1.2);
+}
+
+/* ── Scroll Reveal ───────────────────────────────────────────── */
+.fade-element {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 1.3s var(--ease-out), transform 1.3s var(--ease-out);
+}
+
+.fade-element.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Override for photo-block (has its own reveal system) */
+.photo-block.fade-element {
+  /* Handled by .photo-block entry/visible states above */
+  transform:
+    translateX(var(--offsetX, 0px))
+    rotate(var(--rot, 0deg))
+    scale(0.92)
+    translateY(60px);
+}
+
+.photo-block.fade-element.visible {
+  transform:
+    translateX(var(--offsetX, 0px))
+    rotate(var(--rot, 0deg))
+    scale(1)
+    translateY(0);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────── */
+@keyframes pulseAlpha {
+  0%, 100% { opacity: 0.2; }
+  50%       { opacity: 0.6; }
+}
+
+@keyframes scrollLine {
+  0%    { transform: scaleY(0); transform-origin: top; }
+  50%   { transform: scaleY(1); transform-origin: top; }
+  50.1% { transform: scaleY(1); transform-origin: bottom; }
+  100%  { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ── Mobile ──────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .story-block { padding: 60px 0; min-height: auto; }
+  .photo-block { margin: -50px 0; }
+  .photo-frame { max-width: 86vw; }
+  .story-text  { font-size: 0.82rem; line-height: 2; }
+  .close-btn   { top: 14px; right: 14px; }
+}
+
+@media (max-width: 420px) {
+  .story-text { font-size: 0.78rem; }
+  .highlight-box { border-radius: 14px; }
+}
